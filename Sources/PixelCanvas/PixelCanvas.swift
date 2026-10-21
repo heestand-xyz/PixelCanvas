@@ -5,6 +5,9 @@ import Combine
 import GestureCanvas
 import CoreGraphicsExtensions
 import TextureMap
+#if DEBUG
+import class AsyncGraphics.AGPerformanceTrace
+#endif
 
 @MainActor
 public protocol PixelCanvasDelegate: AnyObject {
@@ -353,6 +356,14 @@ extension PixelCanvas {
     
     @MainActor
     public func load(image: Image, resolution: CGSize, mipmaps: PixelCanvasMipmaps? = nil) {
+#if DEBUG
+        let interval = AGPerformanceTrace.presentation.begin("PixelCanvas image load sync")
+        defer { AGPerformanceTrace.presentation.end(interval) }
+        AGPerformanceTrace.presentation.count("pixelCanvas.imageLoads")
+        if content?.resolution == resolution {
+            AGPerformanceTrace.presentation.count("pixelCanvas.sameResolutionLoads")
+        }
+#endif
         self.content = Content(
             id: UUID(), image: image, resolution: resolution,
             mipmaps: mipmaps?.sourceResolution == resolution ? mipmaps : nil

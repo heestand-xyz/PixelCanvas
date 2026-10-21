@@ -2,6 +2,9 @@ import SwiftUI
 import GestureCanvas
 import CoreGraphicsExtensions
 import DisplayLink
+#if DEBUG
+import class AsyncGraphics.AGPerformanceTrace
+#endif
 
 public struct PixelCanvasView<Foreground: View, Background: View>: View {
     @Environment(\.displayScale) private var displayScale
@@ -25,6 +28,9 @@ public struct PixelCanvasView<Foreground: View, Background: View>: View {
     }
     
     public var body: some View {
+#if DEBUG
+        let _ = AGPerformanceTrace.presentation.count("pixelCanvas.body")
+#endif
         ZStack {
             background(AnyView(pixelBody), pixelCanvas.contentFrame)
             GestureCanvasView(canvas: gestureCanvas) { $0 } content: {
@@ -98,6 +104,11 @@ public struct PixelCanvasView<Foreground: View, Background: View>: View {
                     options: pixelCanvas.options
                 )
                 .id(content.id)
+#if DEBUG
+                .onAppear {
+                    AGPerformanceTrace.presentation.count("pixelCanvas.subtreeAppearances")
+                }
+#endif
             } else {
                 PixelCanvasLayout(frame: pixelCanvas.contentFrame) {
                     content.image
