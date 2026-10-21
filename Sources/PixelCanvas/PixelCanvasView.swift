@@ -91,7 +91,44 @@ public struct PixelCanvasView<Foreground: View, Background: View>: View {
     @ViewBuilder
     private var pixelBody: some View {
         if let content: PixelCanvas.Content = pixelCanvas.content {
-            if !pixelCanvas.options.alwaysUseImageCanvas {
+            if pixelCanvas.options.alwaysUseImageCanvas {
+#if DEBUG
+                let _ = AGPerformanceTrace.presentation.count("pixelCanvas.forcedImageBodies")
+#endif
+                PixelCanvasLayout(frame: pixelCanvas.contentFrame) {
+                    content.image
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                }
+            } else if PixelCanvas.usesIdentityImage(coordinate: pixelCanvas.coordinate, options: pixelCanvas.options) {
+#if DEBUG
+                let _ = AGPerformanceTrace.presentation.count("pixelCanvas.identityImageBodies")
+#endif
+                PixelCanvasIdentityImageView(
+                    image: PixelCanvas.imageForRendering(
+                        image: content.image,
+                        mipmaps: content.mipmaps,
+                        transform: PixelCanvas.transform(
+                            contentResolution: content.resolution,
+                            containerSize: size,
+                            coordinate: .default,
+                            displayScale: displayScale
+                        ),
+                        options: pixelCanvas.options
+                    ),
+                    resolution: content.resolution,
+                    frame: PixelCanvas.frame(contentResolution: content.resolution, containerSize: size, coordinate: .default),
+                    options: pixelCanvas.options
+                )
+#if DEBUG
+                .onAppear {
+                    AGPerformanceTrace.presentation.count("pixelCanvas.identityImageAppearances")
+                }
+#endif
+            } else {
+#if DEBUG
+                let _ = AGPerformanceTrace.presentation.count("pixelCanvas.shaderBodies")
+#endif
                 PixelCanvasZoomView(
                     image: content.image,
                     mipmaps: content.mipmaps,
@@ -109,12 +146,6 @@ public struct PixelCanvasView<Foreground: View, Background: View>: View {
                     AGPerformanceTrace.presentation.count("pixelCanvas.subtreeAppearances")
                 }
 #endif
-            } else {
-                PixelCanvasLayout(frame: pixelCanvas.contentFrame) {
-                    content.image
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                }
             }
         }
     }

@@ -10,25 +10,7 @@ struct PixelCanvasZoomView: View {
     let options: PixelCanvas.Options
 
     private var renderedImage: Image {
-        guard options.usesMipmaps, let mipmaps,
-              mipmaps.sourceResolution == transform.contentResolution else { return image }
-
-        let placedResolution: CGSize
-        switch options.placement {
-        case .stretch:
-            placedResolution = transform.containerResolution
-        case .fit:
-            placedResolution = transform.contentResolution.place(
-                in: transform.containerResolution, placement: .fit, roundToPixels: false
-            )
-        case .fill:
-            placedResolution = transform.contentResolution.place(
-                in: transform.containerResolution, placement: .fill, roundToPixels: false
-            )
-        case .fixed:
-            placedResolution = transform.contentResolution
-        }
-        return mipmaps.image(for: placedResolution * transform.scale) ?? image
+        PixelCanvas.imageForRendering(image: image, mipmaps: mipmaps, transform: transform, options: options)
     }
     
     private var shader: Shader {

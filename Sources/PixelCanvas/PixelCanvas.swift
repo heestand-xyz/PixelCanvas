@@ -258,6 +258,12 @@ extension PixelCanvas {
         )
         return externalOffset - Self.contentOrigin(contentResolution: content.resolution, containerSize: containerSize)
     }
+
+    /// Gesture locations have their zoom-origin correction applied already.
+    /// Consumers of the displayed canvas use points in its viewport instead.
+    func viewportLocation(from gestureLocation: CGPoint) -> CGPoint {
+        gestureLocation - zoomCoordinateOffset()
+    }
 }
 
 // MARK: - Frame
@@ -477,7 +483,7 @@ extension PixelCanvas: GestureCanvasDelegate {
     public func gestureCanvasAllowInteraction(_ canvas: GestureCanvas, at location: CGPoint) -> Bool { true }
     
     public func gestureCanvasBackgroundTap(_ canvas: GestureCanvas, at location: CGPoint) {
-        delegate?.pixelCanvasDidTap(at: location, with: coordinate)
+        delegate?.pixelCanvasDidTap(at: viewportLocation(from: location), with: coordinate)
     }
     public func gestureCanvasBackgroundDoubleTap(_ canvas: GestureCanvas, at location: CGPoint) {}
     
