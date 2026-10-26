@@ -89,16 +89,10 @@ float dynamicChecker(float2 uv, float scale, float checkerSize, float checkerOpa
     if (scale < 1.0) {
         return checker(uv, checkerSize, resolution) * checkerOpacity;
     }
-    float logScale = log2(scale);
-    float logFraction = logScale - floor(logScale);
-    float currentScalePower = pow(2.0, floor(logScale));
-    float nextScalePower = pow(2.0, floor(logScale) + 1.0);
-    float currentSize = max(1.0, checkerSize / currentScalePower);
-    float nextSize = max(1.0, checkerSize / nextScalePower);
-    float currentChecker = checker(uv, currentSize, resolution) * checkerOpacity;
-    float nextChecker = checker(uv, nextSize, resolution) * checkerOpacity;
-    float fadeFraction = max(0.0, logFraction * 10.0 - 9.0);
-    return currentChecker * (1.0 - fadeFraction) + nextChecker * fadeFraction;
+    // Snap checker size at each power-of-two zoom threshold.
+    float scalePower = pow(2.0, floor(log2(scale)));
+    float size = max(1.0, checkerSize / scalePower);
+    return checker(uv, size, resolution) * checkerOpacity;
 }
 
 [[ stitchable ]] half4 canvasChecker(float2 position, half4 color,
