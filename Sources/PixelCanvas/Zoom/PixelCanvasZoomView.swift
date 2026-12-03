@@ -5,6 +5,7 @@ import CoreGraphicsExtensions
 struct PixelCanvasZoomView: View {
     
     let image: Image
+    let isXDR: Bool
     let mipmaps: PixelCanvasMipmaps?
     let transform: PixelCanvas.Transform
     let options: PixelCanvas.Options
@@ -35,7 +36,15 @@ struct PixelCanvasZoomView: View {
     }
     
     var body: some View {
-        Rectangle()
-            .layerEffect(shader, maxSampleOffset: .zero, isEnabled: true)
+        if isXDR {
+            // SwiftUI takes HDR headroom from the effect's source view.
+            renderedImage
+                .resizable()
+                .layerEffect(shader, maxSampleOffset: .zero)
+                .allowedDynamicRange(.high)
+        } else {
+            Rectangle()
+                .layerEffect(shader, maxSampleOffset: .zero)
+        }
     }
 }

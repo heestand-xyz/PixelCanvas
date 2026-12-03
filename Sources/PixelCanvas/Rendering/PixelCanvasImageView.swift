@@ -5,6 +5,7 @@ import SwiftUI
 public struct PixelCanvasImageView: View {
     @Environment(\.displayScale) private var displayScale
     private let image: Image
+    private let isXDR: Bool
     private let mipmaps: PixelCanvasMipmaps?
     private let resolution: CGSize
     private let frame: CGRect
@@ -14,10 +15,12 @@ public struct PixelCanvasImageView: View {
         image: Image,
         resolution: CGSize,
         frame: CGRect,
+        isXDR: Bool = false,
         options: PixelCanvas.Options = .init(),
         mipmaps: PixelCanvasMipmaps? = nil
     ) {
         self.image = image
+        self.isXDR = isXDR
         self.mipmaps = mipmaps
         self.resolution = resolution
         self.frame = frame
@@ -32,6 +35,7 @@ public struct PixelCanvasImageView: View {
                resolution.width > 0, resolution.height > 0, frame.width > 0, frame.height > 0 {
                 PixelCanvasZoomView(
                     image: image,
+                    isXDR: isXDR,
                     mipmaps: mipmaps,
                     transform: PixelCanvas.transform(
                         contentResolution: resolution,

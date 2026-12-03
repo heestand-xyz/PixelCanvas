@@ -62,6 +62,7 @@ public final class PixelCanvas {
         let id: UUID
         let image: Image
         let resolution: CGSize
+        let isXDR: Bool
         let mipmaps: PixelCanvasMipmaps?
     }
     var content: Content? {
@@ -348,20 +349,20 @@ extension PixelCanvas {
     
 #if os(macOS)
     @MainActor
-    public func load(image: NSImage) {
+    public func load(image: NSImage, isXDR: Bool = false) {
         load(image: Image(nsImage: image),
-             resolution: image.size * image.scale)
+             resolution: image.size * image.scale, isXDR: isXDR)
     }
 #else
     @MainActor
-    public func load(image: UIImage) {
+    public func load(image: UIImage, isXDR: Bool = false) {
         load(image: Image(uiImage: image),
-             resolution: image.size * image.scale)
+             resolution: image.size * image.scale, isXDR: isXDR)
     }
 #endif
     
     @MainActor
-    public func load(image: Image, resolution: CGSize, mipmaps: PixelCanvasMipmaps? = nil) {
+    public func load(image: Image, resolution: CGSize, isXDR: Bool = false, mipmaps: PixelCanvasMipmaps? = nil) {
 #if DEBUG
         let interval = AGPerformanceTrace.presentation.begin("PixelCanvas image load sync")
         defer { AGPerformanceTrace.presentation.end(interval) }
@@ -371,7 +372,7 @@ extension PixelCanvas {
         }
 #endif
         self.content = Content(
-            id: UUID(), image: image, resolution: resolution,
+            id: UUID(), image: image, resolution: resolution, isXDR: isXDR,
             mipmaps: mipmaps?.sourceResolution == resolution ? mipmaps : nil
         )
         self.reFrame()

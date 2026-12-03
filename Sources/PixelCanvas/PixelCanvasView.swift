@@ -131,6 +131,7 @@ public struct PixelCanvasView<Foreground: View, Background: View>: View {
 #endif
                 PixelCanvasZoomView(
                     image: content.image,
+                    isXDR: content.isXDR,
                     mipmaps: content.mipmaps,
                     transform: PixelCanvas.transform(
                         contentResolution: content.resolution,
